@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-11-30T13:06:37+08:00",
+  "attempted_at": "2026-11-30T13:10:48+08:00",
   "source": "TWSE MIS direct; MCP per-symbol fallback; Cnyes and Yahoo Finance timestamp-validated fallbacks",
   "endpoint": "https://twse-mcp.taux.io/mcp",
   "expected_codes": [
@@ -12,7 +12,7 @@
     "8358",
     "6147"
   ],
-  "completed_at": "2026-11-30T13:06:45+08:00",
+  "completed_at": "2026-11-30T13:10:56+08:00",
   "state": "ok",
   "received_codes": [
     "3037",
@@ -26,12 +26,12 @@
   ],
   "fresh_trade_codes_le_5m": [
     "3037",
+    "8046",
     "1802",
     "2408",
     "8358"
   ],
   "fresh_bid_ask_only_codes_le_5m": [
-    "8046",
     "3189",
     "1303",
     "6147"
@@ -40,13 +40,11 @@
   "missing_codes": [],
   "stale_date_codes": [],
   "errors": [
-    "[direct-MIS] attempt 1/3 unresolved: 2408,8358",
-    "[direct-MIS] attempt 2/3 unresolved: 2408,8358",
-    "[direct-MIS] attempt 3/3 unresolved: 2408,8358",
+    "[direct-MIS] attempt 1/3 unresolved: 8358",
+    "[direct-MIS] attempt 2/3 unresolved: 8358",
+    "[direct-MIS] attempt 3/3 unresolved: 8358",
     "[otc:8358] attempt 1/2: stale, invalid or unusable quote",
-    "[tse:2408] attempt 1/2: stale, invalid or unusable quote",
-    "[otc:8358] attempt 2/2: stale, invalid or unusable quote",
-    "[tse:2408] attempt 2/2: stale, invalid or unusable quote"
+    "[otc:8358] attempt 2/2: stale, invalid or unusable quote"
   ],
   "success": true
 }
