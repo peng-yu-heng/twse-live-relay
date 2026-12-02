@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-02T09:34:57+08:00",
+  "attempted_at": "2026-12-02T09:39:54+08:00",
   "source": "TWSE MIS direct; MCP per-symbol fallback; Cnyes and Yahoo Finance timestamp-validated fallbacks",
   "endpoint": "https://twse-mcp.taux.io/mcp",
   "expected_codes": [
@@ -12,7 +12,7 @@
     "8358",
     "6147"
   ],
-  "completed_at": "2026-12-02T09:34:58+08:00",
+  "completed_at": "2026-12-02T09:39:55+08:00",
   "state": "ok",
   "received_codes": [
     "3037",
@@ -25,7 +25,7 @@
     "6147"
   ],
   "fresh_trade_codes_le_5m": [
-    "6147"
+    "2408"
   ],
   "fresh_bid_ask_only_codes_le_5m": [
     "3037",
@@ -33,8 +33,8 @@
     "3189",
     "1802",
     "1303",
-    "2408",
-    "8358"
+    "8358",
+    "6147"
   ],
   "unusable_codes": [],
   "missing_codes": [],
