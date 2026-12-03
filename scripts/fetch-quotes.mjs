@@ -201,15 +201,16 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
     return matched;
   }
 
-  let emptyFirstBatch = false;
+  let emptyFirstBatch = false, failedBatchRetry = false;
   // Retry only unresolved symbols. A malformed or missing row must not discard its peers.
   for (let attempt = 1; attempt <= 3; attempt++) {
     const pending = GROUPS.flatMap(g => g.codes.filter(code => !found.has(code) || !usable(found.get(code), g.market)).map(code => ({ code, market: g.market })));
     if (!pending.length) break;
 
-    // An empty batch can hide valid single-symbol MIS responses.
-    // Split just the second attempt if the first batch contained no requested symbols.
-    const batches = attempt === 2 && emptyFirstBatch && pending.length > 1
+    // An empty first batch or a failed batch retry can hide usable
+    // single-symbol responses. Split just one retry into individual requests.
+    const split = emptyFirstBatch ? attempt === 2 : attempt === 3 && failedBatchRetry;
+    const batches = split && pending.length > 1
       ? pending.map(symbol => [symbol]) : [pending];
     for (let start = 0; start < batches.length; start += 4) {
       await Promise.all(batches.slice(start, start + 4).map(async batch => {
@@ -219,7 +220,10 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
             emptyFirstBatch = true;
             errors.push('[direct-MIS] first response contained no requested symbols');
           }
-        } catch (e) { errors.push(`[direct-MIS] attempt ${attempt}/3: ${errorMessage(e)}`); }
+        } catch (e) {
+          if (attempt === 2 && batch.length > 1) failedBatchRetry = true;
+          errors.push(`[direct-MIS] attempt ${attempt}/3: ${errorMessage(e)}`);
+        }
       }));
     }
     const unresolved = pending.filter(s => !found.has(s.code) || !usable(found.get(s.code), s.market));

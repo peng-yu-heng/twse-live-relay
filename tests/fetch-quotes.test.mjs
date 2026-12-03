@@ -252,6 +252,30 @@ test('empty MIS batch recovers through symbol-specific official requests', async
   assert.equal(new Set(requested.slice(1)).size, 8);
 });
 
+test('repeated MIS transport failures recover through bounded symbol-specific requests', async () => {
+  let batches = 0, active = 0, peak = 0;
+  const requested = [];
+  const result = await collectQuotes({ ...opts, fetch: async url => {
+    const endpoint = new URL(url);
+    assert.equal(endpoint.hostname, 'mis.twse.com.tw');
+    const channel = endpoint.searchParams.get('ex_ch');
+    if (channel.includes('|')) {
+      const error = ++batches === 1 ? 'ECONNRESET' : 'ENOTFOUND';
+      throw new TypeError('fetch failed', { cause: new Error(error) });
+    }
+    requested.push(channel);
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setImmediate(resolve));
+    active--;
+    return mis(SYMBOLS.filter(s => channel === s.market + '_' + s.code + '.tw'));
+  } });
+  assert.equal(batches, 2);
+  assert.equal(requested.length, 8);
+  assert.equal(new Set(requested).size, 8);
+  assert.equal(peak, 4);
+  assert.equal(result.status.success, true);
+});
+
 test('temporary Cnyes gateway failure retries only the unresolved symbol', async () => {
   let attempts = 0;
   const result = await collectQuotes({ ...opts, fetch: async (url, init) => {
