@@ -1,6 +1,6 @@
 {
   "trading_date": "2026-12-03",
-  "collected_at": "2026-12-03T06:57:37.668Z",
+  "collected_at": "2026-12-03T08:54:59.590Z",
   "price_type": "official_daily_close",
   "complete": true,
   "verified_codes": [
@@ -92,11 +92,11 @@
       "market": "otc",
       "date": "2026-12-03",
       "close": 344,
-      "open": null,
-      "high": null,
-      "low": null,
-      "volume_shares": null,
-      "source": "TPEx legacy verified-date daily quotes, close only"
+      "open": 319.5,
+      "high": 344,
+      "low": 316.5,
+      "volume_shares": 18452174,
+      "source": "TPEx OpenAPI daily_close_quotes"
     },
     {
       "code": "6147",
@@ -104,15 +104,14 @@
       "market": "otc",
       "date": "2026-12-03",
       "close": 150,
-      "open": null,
-      "high": null,
-      "low": null,
-      "volume_shares": null,
-      "source": "TPEx legacy verified-date daily quotes, close only"
+      "open": 146,
+      "high": 153,
+      "low": 144.5,
+      "volume_shares": 15180161,
+      "source": "TPEx OpenAPI daily_close_quotes"
     }
   ],
   "errors": [
-    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-02",
-    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-02"
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-02"
   ]
 }
