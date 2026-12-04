@@ -1,4 +1,4 @@
 # Quote refresh trigger
 
-requested_at: 2026-12-04T09:30:29+08:00
-reason: Initial 2026-12-04 09:30 morning-report refresh. Existing latest.json is dated 2026-12-03 and cannot be used as current intraday data. Verify all eight symbols against current-date original last_trade_time or formal bid/ask snapshot_time; use configured Cnyes/Yahoo fallbacks only with raw timestamp validation. Research, textbook, previous-report validation, six-summary/five-table template assembly and Gmail dedupe continue in parallel.
+requested_at: 2026-12-04T09:33:24+08:00
+reason: Final pre-send refresh for the 2026-12-04 09:30 morning report. Textbook, fundamentals, prior-report verification, exact six-summary/five-table 1180px HTML, Gmail dedupe and preflight validation are complete. Replace only current quotes, original timestamps and dependent holding P&L. Require all eight current-date original trade times or formal bid/ask snapshot times and preserve at least 60 seconds before the 300-second external limit.
