@@ -1,6 +1,6 @@
 {
   "trading_date": "2026-12-04",
-  "collected_at": "2026-12-04T06:57:37.190Z",
+  "collected_at": "2026-12-04T14:39:53.882Z",
   "price_type": "official_daily_close",
   "complete": true,
   "verified_codes": [
@@ -47,7 +47,7 @@
       "open": 625,
       "high": 634,
       "low": 568,
-      "volume_shares": 26397887,
+      "volume_shares": 26636887,
       "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
     },
     {
@@ -71,7 +71,7 @@
       "open": 278,
       "high": 279.5,
       "low": 262.5,
-      "volume_shares": 77363342,
+      "volume_shares": 78298342,
       "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
     },
     {
@@ -92,11 +92,11 @@
       "market": "otc",
       "date": "2026-12-04",
       "close": 320,
-      "open": null,
-      "high": null,
-      "low": null,
-      "volume_shares": null,
-      "source": "TPEx legacy verified-date daily quotes, close only"
+      "open": 343.5,
+      "high": 343.5,
+      "low": 315,
+      "volume_shares": 22603084,
+      "source": "TPEx OpenAPI daily_close_quotes"
     },
     {
       "code": "6147",
@@ -104,15 +104,14 @@
       "market": "otc",
       "date": "2026-12-04",
       "close": 141.5,
-      "open": null,
-      "high": null,
-      "low": null,
-      "volume_shares": null,
-      "source": "TPEx legacy verified-date daily quotes, close only"
+      "open": 154,
+      "high": 154,
+      "low": 140.5,
+      "volume_shares": 16319917,
+      "source": "TPEx OpenAPI daily_close_quotes"
     }
   ],
   "errors": [
-    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03",
-    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-03"
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03"
   ]
 }

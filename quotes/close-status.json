@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-04T06:57:37.190Z",
+  "attempted_at": "2026-12-04T14:39:53.882Z",
   "trading_date": "2026-12-04",
   "expected_codes": [
     "3037",
@@ -24,7 +24,6 @@
   "missing_codes": [],
   "success": true,
   "errors": [
-    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03",
-    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-03"
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03"
   ]
 }
