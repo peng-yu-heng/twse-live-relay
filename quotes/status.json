@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-04T09:30:38+08:00",
+  "attempted_at": "2026-12-04T09:33:37+08:00",
   "source": "TWSE MIS direct; MCP per-symbol fallback; Cnyes and Yahoo Finance timestamp-validated fallbacks",
   "endpoint": "https://twse-mcp.taux.io/mcp",
   "expected_codes": [
@@ -12,7 +12,7 @@
     "8358",
     "6147"
   ],
-  "completed_at": "2026-12-04T09:30:43+08:00",
+  "completed_at": "2026-12-04T09:34:09+08:00",
   "state": "ok",
   "received_codes": [
     "3037",
@@ -24,14 +24,15 @@
     "8358",
     "6147"
   ],
-  "fresh_trade_codes_le_5m": [],
+  "fresh_trade_codes_le_5m": [
+    "2408"
+  ],
   "fresh_bid_ask_only_codes_le_5m": [
     "3037",
     "8046",
     "3189",
     "1802",
     "1303",
-    "2408",
     "8358",
     "6147"
   ],
@@ -40,7 +41,11 @@
   "stale_date_codes": [],
   "errors": [
     "[direct-MIS] attempt 1/3: fetch failed: read ECONNRESET",
-    "[direct-MIS] attempt 1/3 unresolved: 3037,8046,3189,1802,1303,2408,8358,6147"
+    "[direct-MIS] attempt 1/3 unresolved: 3037,8046,3189,1802,1303,2408,8358,6147",
+    "[direct-MIS] attempt 2/3: The operation was aborted due to timeout",
+    "[direct-MIS] attempt 2/3 unresolved: 3037,8046,3189,1802,1303,2408,8358,6147",
+    "[direct-MIS] attempt 3/3: The operation was aborted due to timeout",
+    "[direct-MIS] attempt 3/3 unresolved: 8358"
   ],
   "success": true
 }
