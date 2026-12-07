@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-07T19:02:17.785Z",
+  "attempted_at": "2026-12-07T20:41:33.111Z",
   "trading_date": "2026-12-08",
   "expected_codes": [
     "3037",
@@ -28,7 +28,7 @@
     "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/08&id=&response=json: no requested symbols",
     "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-04",
     "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date=20261208: 3037: wrong trade date 2026-12-07",
-    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: The operation was aborted due to timeout",
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-07",
     "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F08&o=json: TPEx legacy report date unavailable 2026-12-07; keys=date,tables,flagField,stat; report={\"date\":\"20261207\",\"head\":\"上櫃股票行情\",\"first\":[\"00411A\",\"主動統一前沿科技\",\"9.09\",\"-0.02 \"]}"
   ]
 }
