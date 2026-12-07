@@ -109,24 +109,32 @@ try {
 }
 // A full official close snapshot is independent of the five-minute intraday feed.
 // Never treat a 13:00 bid/ask quote or Yahoo's partial intraday daily bar as final.
-let officialCloseByCode=null;
+let officialCloseByCode=null, officialCloseDate=null;
 try {
   const close=JSON.parse(await readFile('quotes/close-latest.json','utf8'));
-  if(close.complete===true && close.price_type==='official_daily_close' && close.trading_date===today &&
+  const date=close.trading_date;
+  const fullBar=(q,s)=>q.code===s.code && q.market===s.market && q.date===date &&
+    [q.open,q.high,q.low,q.close].every(n=>Number.isFinite(n)&&n>0) &&
+    q.low<=q.open && q.open<=q.high && q.low<=q.close && q.close<=q.high &&
+    Number.isFinite(q.volume_shares) && q.volume_shares>=0;
+  if(close.complete===true && close.price_type==='official_daily_close' &&
+     /^\d{4}-\d{2}-\d{2}$/.test(date??'') && date<=today &&
+     !VERIFIED_EMERGENCY_CLOSURES.has(date) &&
      Array.isArray(close.quotes) && close.quotes.length===STOCKS.length &&
-     STOCKS.every(s=>close.quotes.some(q=>q.code===s.code&&q.date===today))){
+     STOCKS.every(s=>close.quotes.some(q=>fullBar(q,s)))){
+    officialCloseDate=date;
     officialCloseByCode=new Map(close.quotes.map(q=>[q.code,q]));
-    if(!lastVerifiedQuoteDate || today>lastVerifiedQuoteDate)lastVerifiedQuoteDate=today;
+    if(!lastVerifiedQuoteDate || date>lastVerifiedQuoteDate)lastVerifiedQuoteDate=date;
   }
 } catch(e) {
-  console.error('Same-day official close unavailable; using only older completed bars:',e?.message??String(e));
+  console.error('Official closing snapshot unavailable:',e?.message??String(e));
 }
 
 if (!lastVerifiedQuoteDate) throw new Error('No validated exchange quote date; refusing unverified Yahoo bars');
 const out={
   generated_at:new Date().toISOString(),
   indicator_basis:'Completed verified-date daily bars only; excludes announced exchange closures. Unadjusted OHLC. RSI5/10/14 use Wilder smoothing. KD(9,3,3) uses 9-day RSV with K and D initialized at 50 and 1/3 smoothing. ATR14 uses Wilder true range.',
-  verification:{last_verified_quote_date:lastVerifiedQuoteDate,excluded_exchange_closures:[...VERIFIED_EMERGENCY_CLOSURES],unverified_future_bars_rejected:true},
+  verification:{last_verified_quote_date:lastVerifiedQuoteDate,official_close_date:officialCloseDate,excluded_exchange_closures:[...VERIFIED_EMERGENCY_CLOSURES],unverified_future_bars_rejected:true},
   stocks:[],
   errors:[]
 };
@@ -139,9 +147,11 @@ for(const s of STOCKS){
     if(official && [official.open,official.high,official.low,official.close].every(n=>Number.isFinite(n)&&n>0) &&
        official.low<=official.open && official.open<=official.high &&
        official.low<=official.close && official.close<=official.high) {
-      rows.push({date:today,open:official.open,high:official.high,low:official.low,
+      rows=rows.filter(r=>r.date!==officialCloseDate);
+      rows.push({date:officialCloseDate,open:official.open,high:official.high,low:official.low,
                  close:official.close,volume:official.volume_shares??null});
     }
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
     if(rows.length<70) throw new Error('Insufficient verified completed daily bars after calendar/date filtering');
     const closes=rows.map(r=>r.close);
     const vols=rows.map(r=>r.volume).filter(v=>Number.isFinite(v));
@@ -168,7 +178,7 @@ for(const s of STOCKS){
       low20: rows.length>=20?Math.min(...rows.slice(-20).map(r=>r.low)):null,
       high60: rows.length>=60?Math.max(...rows.slice(-60).map(r=>r.high)):null,
       low60: rows.length>=60?Math.min(...rows.slice(-60).map(r=>r.low)):null,
-      source:official&&rows.at(-1)?.date===today?'TWSE/TPEx official dated OHLC for today; Yahoo Finance secondary pre-today history (not independently official verified)':'Yahoo Finance secondary history, last completed earlier session; todays official close unavailable or OHLC incomplete.'
+      source:official&&last?.date===officialCloseDate?'TWSE/TPEx official dated OHLCV for '+officialCloseDate+'; Yahoo Finance secondary earlier history (not independently official verified)':'Yahoo Finance secondary history, last completed earlier session; todays official close unavailable or OHLC incomplete.'
     });
   }catch(e){ out.errors.push({code:s.code,error:String(e.message||e)}); }
 }

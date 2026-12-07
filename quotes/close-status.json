@@ -1,6 +1,6 @@
 {
-  "attempted_at": "2026-12-04T15:50:19.413Z",
-  "trading_date": "2026-12-04",
+  "attempted_at": "2026-12-07T14:55:10.058Z",
+  "trading_date": "2026-12-07",
   "expected_codes": [
     "3037",
     "8046",
@@ -23,7 +23,5 @@
   ],
   "missing_codes": [],
   "success": true,
-  "errors": [
-    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03"
-  ]
+  "errors": []
 }

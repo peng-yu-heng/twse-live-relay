@@ -1,6 +1,6 @@
 {
-  "trading_date": "2026-12-04",
-  "collected_at": "2026-12-04T15:50:19.413Z",
+  "trading_date": "2026-12-07",
+  "collected_at": "2026-12-07T14:55:10.058Z",
   "price_type": "official_daily_close",
   "complete": true,
   "verified_codes": [
@@ -18,100 +18,98 @@
       "code": "3037",
       "name": "欣興",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 788,
-      "open": 845,
-      "high": 858,
-      "low": 780,
-      "volume_shares": 38510998,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 731,
+      "high": 745,
+      "low": 710,
+      "close": 710,
+      "volume_shares": 13915727,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "8046",
       "name": "南電",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 750,
-      "open": 800,
-      "high": 815,
-      "low": 747,
-      "volume_shares": 14339963,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 718,
+      "high": 719,
+      "low": 675,
+      "close": 675,
+      "volume_shares": 7747115,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "3189",
       "name": "景碩",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 577,
-      "open": 625,
-      "high": 634,
-      "low": 568,
-      "volume_shares": 26636887,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 546,
+      "high": 550,
+      "low": 520,
+      "close": 520,
+      "volume_shares": 7842212,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "1802",
       "name": "台玻",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 66.2,
-      "open": 69.3,
-      "high": 70.2,
-      "low": 65.7,
-      "volume_shares": 168454387,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 64.1,
+      "high": 64.1,
+      "low": 59.6,
+      "close": 59.6,
+      "volume_shares": 94901527,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "1303",
       "name": "南亞",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 263,
-      "open": 278,
-      "high": 279.5,
-      "low": 262.5,
-      "volume_shares": 78298342,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 252.5,
+      "high": 254.5,
+      "low": 237,
+      "close": 237,
+      "volume_shares": 49548570,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "2408",
       "name": "南亞科",
       "market": "tse",
-      "date": "2026-12-04",
-      "close": 358.5,
-      "open": 385,
-      "high": 390,
-      "low": 356,
-      "volume_shares": 44842065,
-      "source": "TWSE RWD dated CSV STOCK_DAY_ALL"
+      "date": "2026-12-07",
+      "open": 350,
+      "high": 352,
+      "low": 323.5,
+      "close": 334,
+      "volume_shares": 40386480,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
     },
     {
       "code": "8358",
       "name": "金居",
       "market": "otc",
-      "date": "2026-12-04",
-      "close": 320,
-      "open": 343.5,
-      "high": 343.5,
-      "low": 315,
-      "volume_shares": 22603084,
-      "source": "TPEx OpenAPI daily_close_quotes"
+      "date": "2026-12-07",
+      "open": 309,
+      "high": 310.5,
+      "low": 288,
+      "close": 288,
+      "volume_shares": 9062685,
+      "source": "TPEx dailyQuotes dated daily OHLCV"
     },
     {
       "code": "6147",
       "name": "頎邦",
       "market": "otc",
-      "date": "2026-12-04",
-      "close": 141.5,
-      "open": 154,
-      "high": 154,
-      "low": 140.5,
-      "volume_shares": 16319917,
-      "source": "TPEx OpenAPI daily_close_quotes"
+      "date": "2026-12-07",
+      "open": 135.5,
+      "high": 136.5,
+      "low": 127.5,
+      "close": 127.5,
+      "volume_shares": 11766270,
+      "source": "TPEx dailyQuotes dated daily OHLCV"
     }
   ],
-  "errors": [
-    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-03"
-  ]
+  "errors": []
 }
