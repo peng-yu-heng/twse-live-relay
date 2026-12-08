@@ -1,6 +1,6 @@
 {
-  "attempted_at": "2026-12-08T14:57:35.691Z",
-  "trading_date": "2026-12-08",
+  "attempted_at": "2026-12-08T18:05:21.598Z",
+  "trading_date": "2026-12-09",
   "expected_codes": [
     "3037",
     "8046",
@@ -11,7 +11,8 @@
     "8358",
     "6147"
   ],
-  "verified_codes": [
+  "verified_codes": [],
+  "missing_codes": [
     "3037",
     "8046",
     "3189",
@@ -21,7 +22,13 @@
     "8358",
     "6147"
   ],
-  "missing_codes": [],
-  "success": true,
-  "errors": []
+  "success": false,
+  "errors": [
+    "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261209&type=ALLBUT0999&response=json: Dated exchange report returned a different trading date",
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/09&id=&response=json: no requested symbols",
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-07",
+    "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date=20261209: 3037: wrong trade date 2026-12-08",
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-08",
+    "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F09&o=json: TPEx legacy report date unavailable 2026-12-08; keys=date,tables,flagField,stat; report={\"date\":\"20261208\",\"head\":\"上櫃股票行情\",\"first\":[\"00411A\",\"主動統一前沿科技\",\"8.93\",\"-0.16 \"]}"
+  ]
 }
