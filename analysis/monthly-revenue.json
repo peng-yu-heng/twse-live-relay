@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08T10:58:05+08:00",
+  "checked_at": "2026-12-08T22:58:11+08:00",
   "scope": "Public consolidated monthly revenue only; check for newer announcements before report cutoff. October rows are explicitly dated, not proof that November is unpublished.",
   "rows": [
     {
@@ -64,16 +64,15 @@
       "code": "1303",
       "name": "南亞",
       "market": "listed",
-      "period": "2026-10",
-      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-      "source_table_date": "2026-11-17",
-      "filing_date": null,
-      "november_status": "No November amount independently verified at check time; not proof it has not been filed.",
-      "revenue_ntd_thousand": 34942477,
-      "previous_month_ntd_thousand": 34423266,
-      "prior_year_same_month_ntd_thousand": 21229355,
-      "month_over_month_pct": 1.51,
-      "year_over_year_pct": 64.6
+      "period": "2026-11",
+      "source_url": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%8D%97%E4%BA%9E-2026%E5%B9%B411%E6%9C%88%E5%90%88%E4%BD%B5%E7%87%9F%E6%94%B6381-34%E5%84%84%E5%85%83-%E5%B9%B4%E5%A2%9E80-055242740.html",
+      "filing_date": "2026-12-08",
+      "revenue_ntd_thousand": 38133516,
+      "previous_month_ntd_thousand": 34942477,
+      "prior_year_same_month_ntd_thousand": 21130715,
+      "month_over_month_pct": 9.13,
+      "year_over_year_pct": 80.46,
+      "filing_date_reference_url": "https://newjust.masterlink.com.tw/z/zf/zfz/zfz_01D5DFC1-0950-4CC9-9D01-A4FAB88CB914.djhtm"
     },
     {
       "code": "2408",
@@ -107,24 +106,32 @@
       "code": "6147",
       "name": "頎邦",
       "market": "otc",
-      "period": "2026-10",
-      "source_url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-      "source_table_date": "2026-11-17",
-      "filing_date": null,
-      "november_status": "No November amount independently verified at check time; not proof it has not been filed.",
-      "revenue_ntd_thousand": 2436949,
-      "previous_month_ntd_thousand": 2439185,
-      "prior_year_same_month_ntd_thousand": 1831757,
-      "month_over_month_pct": -0.09,
-      "year_over_year_pct": 33.04
+      "period": "2026-11",
+      "source_url": "https://www.chipbond.com.tw/zh-tw/ir_monthly/monthly-revenues",
+      "filing_date": "2026-12-08",
+      "revenue_ntd_thousand": 2472386,
+      "previous_month_ntd_thousand": 2436949,
+      "prior_year_same_month_ntd_thousand": 1770127,
+      "month_over_month_pct": 1.45,
+      "year_over_year_pct": 39.67,
+      "filing_date_reference_url": "https://tw.finance.yahoo.com/quote/6147/announcement"
     }
   ],
-  "scheduled_event": {
-    "code": "3189",
-    "starts_at": "2026-12-09T11:00:00+08:00",
-    "name": "凱基證券投資論壇",
-    "calendar_url": "https://irplatform.tdcc.com.tw/ir/event/list?max=20&offset=42",
-    "previous_deck_url": "https://mopsov.twse.com.tw/nas/STR/318920261120M002.pdf",
-    "linked_deck_period": "2026-11; not evidence of new December 9 remarks."
-  }
+  "scheduled_events": [
+    {
+      "code": "3189",
+      "starts_at": "2026-12-09T11:00:00+08:00",
+      "name": "凱基證券投資論壇",
+      "calendar_url": "https://irplatform.tdcc.com.tw/ir/event/list?max=20&offset=42",
+      "previous_deck_url": "https://mopsov.twse.com.tw/nas/STR/318920261120M002.pdf",
+      "linked_deck_period": "2026-11; not evidence of new December 9 remarks."
+    },
+    {
+      "code": "6147",
+      "starts_at": "2026-12-09T15:20:00+08:00",
+      "name": "凱基證券投資論壇",
+      "disclosure_url": "https://tw.finance.yahoo.com/quote/6147/announcement",
+      "timing_note": "After the Wednesday tail report. Attribute only newly disclosed facts to the event."
+    }
+  ]
 }
