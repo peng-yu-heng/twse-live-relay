@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-09T20:25:43+08:00",
+  "attempted_at": "2026-12-09T21:07:58+08:00",
   "source": "TWSE MIS direct; MCP per-symbol fallback; Cnyes and Yahoo Finance timestamp-validated fallbacks",
   "endpoint": "https://twse-mcp.taux.io/mcp",
   "expected_codes": [
