@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/fetch-closes.mjs'
+      - 'scripts/close-publication.mjs'
       - '.github/workflows/fetch-closes.yml'
       - 'ops/close-refresh-trigger.md'
   schedule:
@@ -41,13 +42,13 @@ jobs:
           git config user.name "twse-live-relay-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           snapshot_dir="$(mktemp -d)"
-          shopt -s nullglob
-          for f in quotes/close-*.json; do cp "$f" "$snapshot_dir/"; done
+          git ls-files -z --modified --others --exclude-standard -- 'quotes/close-*.json' |
+            while IFS= read -r -d '' f; do cp "$f" "$snapshot_dir/"; done
           pushed=false
           for i in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            for f in "$snapshot_dir"/*.json; do cp "$f" quotes/; done
+            node scripts/close-publication.mjs "$snapshot_dir" quotes/
             git add quotes/close-*.json
             if git diff --cached --quiet; then
               pushed=true

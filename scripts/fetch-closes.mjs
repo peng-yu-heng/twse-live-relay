@@ -1,7 +1,7 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {closeTarget,fullBar,shouldPublish} from './close-publication.mjs';
 const ROOT=new URL('../quotes/',import.meta.url);
 const STOCKS=[['3037','欣興','tse'],['8046','南電','tse'],['3189','景碩','tse'],['1802','台玻','tse'],['1303','南亞','tse'],['2408','南亞科','tse'],['8358','金居','otc'],['6147','頎邦','otc']].map(([code,name,market])=>({code,name,market}));
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function numeric(v){if(v==null||/^\s*(?:-|--|N\/A|－)?\s*$/.test(String(v)))return null;const n=Number(String(v).replaceAll(',','').trim());return Number.isFinite(n)?n:null;}
 function parseDate(v){const s=String(v??'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;if(/^\d{8}$/.test(s))return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);if(/^\d{4}\/\d{2}\/\d{2}$/.test(s))return s.replaceAll('/','-');const m=s.match(/^(\d{2,3})[/-]?(\d{2})[/-]?(\d{2})$/);return m?String(Number(m[1])+1911)+'-'+m[2]+'-'+m[3]:null;}
 function parseCsv(body){
@@ -62,8 +62,8 @@ function datedDailyTable(j,date,market){
     return [validate({...s,date,open:r[idx[1]],high:r[idx[2]],low:r[idx[3]],close:r[idx[4]],volume_shares:r[idx[5]],source:market==='tse'?'TWSE MI_INDEX dated daily OHLCV':'TPEx dailyQuotes dated daily OHLCV'},date)];
   });
 }
-const fullBar=r=>r&&[r.open,r.high,r.low,r.close].every(n=>Number.isFinite(n)&&n>0)&&Number.isFinite(r.volume_shares)&&r.volume_shares>=0;
-const date=process.env.TARGET_DATE??today();if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today())throw Error('invalid/future TARGET_DATE');
+const date=closeTarget(new Date(),process.env.TARGET_DATE);
+if(!date){console.log('No completed Taiwan regular session for this target; existing close files unchanged.');process.exit(0);}
 const ymd=date.replaceAll('-',''),roc=String(Number(date.slice(0,4))-1911)+'/'+date.slice(5,7)+'/'+date.slice(8,10);
 const providers=[
 {url:'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date='+ymd+'&type=ALLBUT0999&response=json',market:'tse',parse:(j,d)=>datedDailyTable(j,d,'tse')},
@@ -75,8 +75,24 @@ const providers=[
 ];
 const found=new Map(),errors=[];
 for(const p of providers){if(STOCKS.filter(s=>s.market===p.market).every(s=>fullBar(found.get(s.code))))continue;try{const rows=p.parse(await getJson(p.url),date);for(const r of rows)if(!found.has(r.code)||(!fullBar(found.get(r.code))&&fullBar(r)))found.set(r.code,r);if(!rows.length)errors.push(p.url+': no requested symbols');}catch(e){errors.push(p.url+': '+e.message);}}
-const verified=STOCKS.filter(s=>found.has(s.code)).map(s=>found.get(s.code)),missing=STOCKS.filter(s=>!found.has(s.code)).map(s=>s.code),collected_at=new Date().toISOString();
-const status={attempted_at:collected_at,trading_date:date,expected_codes:STOCKS.map(s=>s.code),verified_codes:verified.map(s=>s.code),missing_codes:missing,success:missing.length===0,errors};
-await mkdir(ROOT,{recursive:true});await writeFile(new URL('close-status.json',ROOT),JSON.stringify(status,null,2)+'\n');
-if(verified.length){const snapshot={trading_date:date,collected_at,price_type:'official_daily_close',complete:missing.length===0,verified_codes:verified.map(s=>s.code),quotes:verified,errors};await writeFile(new URL('close-'+date+'.json',ROOT),JSON.stringify(snapshot,null,2)+'\n');if(!missing.length){let old='';try{old=JSON.parse(await readFile(new URL('close-latest.json',ROOT),'utf8')).trading_date??'';}catch{}if(date>=old)await writeFile(new URL('close-latest.json',ROOT),JSON.stringify(snapshot,null,2)+'\n');}}
-console.log(JSON.stringify(status,null,2));if(missing.length){console.error('OFFICIAL_CLOSE_INCOMPLETE: never substitute live bid/ask for official close');process.exitCode=1;}
+const verified=STOCKS.filter(s=>fullBar(found.get(s.code))).map(s=>found.get(s.code));
+const missing=STOCKS.filter(s=>!fullBar(found.get(s.code))).map(s=>s.code);
+const closeOnly=missing.filter(code=>found.has(code)),collected_at=new Date().toISOString();
+const status={attempted_at:collected_at,trading_date:date,expected_codes:STOCKS.map(s=>s.code),
+  verified_codes:verified.map(s=>s.code),missing_codes:missing,close_only_codes:closeOnly,success:missing.length===0,errors};
+await mkdir(ROOT,{recursive:true});
+async function publish(name,data){
+  const path=new URL(name,ROOT);
+  let previous=null;
+  try{previous=JSON.parse(await readFile(path,'utf8'));}catch(e){if(e.code!=='ENOENT'&&!(e instanceof SyntaxError))throw e;}
+  if(shouldPublish(name,data,previous))await writeFile(path,JSON.stringify(data,null,2)+'\n');
+}
+await publish('close-status.json',status);
+if(status.success){
+  const snapshot={trading_date:date,collected_at,price_type:'official_daily_close',complete:true,
+    verified_codes:status.verified_codes,quotes:verified,errors};
+  await publish('close-'+date+'.json',snapshot);
+  await publish('close-latest.json',snapshot);
+}
+console.log(JSON.stringify(status,null,2));
+if(!status.success){console.error('OFFICIAL_CLOSE_INCOMPLETE: a complete official OHLCV bar is required for every symbol');process.exitCode=1;}
