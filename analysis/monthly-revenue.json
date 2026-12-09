@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T02:57:57.707Z",
+  "checked_at": "2026-12-09T14:54:59.515Z",
   "scope": "Public consolidated monthly revenue only; check for newer announcements before report cutoff. October rows are explicitly dated, not proof that November is unpublished.",
   "rows": [
     {
@@ -47,16 +47,15 @@
       "code": "1802",
       "name": "台玻",
       "market": "listed",
-      "period": "2026-10",
-      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-      "source_table_date": "2026-11-17",
-      "filing_date": null,
-      "november_status": "No November amount independently verified at check time; not proof it has not been filed.",
-      "revenue_ntd_thousand": 5566018,
-      "previous_month_ntd_thousand": 4967803,
-      "prior_year_same_month_ntd_thousand": 3556892,
-      "month_over_month_pct": 12.04,
-      "year_over_year_pct": 56.49
+      "period": "2026-11",
+      "source_url": "https://tw.finance.yahoo.com/quote/1802/announcement",
+      "filing_date": "2026-12-09",
+      "revenue_ntd_thousand": 5683069,
+      "previous_month_ntd_thousand": 5566018,
+      "prior_year_same_month_ntd_thousand": 3606375,
+      "month_over_month_pct": 2.1,
+      "year_over_year_pct": 57.58,
+      "filing_date_reference_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=944bb6f5-4cc3-4c85-bb62-1b9585e58c83"
     },
     {
       "code": "1303",
@@ -89,16 +88,15 @@
       "code": "8358",
       "name": "金居",
       "market": "otc",
-      "period": "2026-10",
-      "source_url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-      "source_table_date": "2026-11-17",
-      "filing_date": null,
-      "november_status": "No November amount independently verified at check time; not proof it has not been filed.",
-      "revenue_ntd_thousand": 1108038,
-      "previous_month_ntd_thousand": 1104081,
-      "prior_year_same_month_ntd_thousand": 701494,
-      "month_over_month_pct": 0.36,
-      "year_over_year_pct": 57.95
+      "period": "2026-11",
+      "source_url": "https://tw.finance.yahoo.com/quote/8358.TWO/announcement",
+      "filing_date": "2026-12-09",
+      "revenue_ntd_thousand": 1109122,
+      "previous_month_ntd_thousand": 1108038,
+      "prior_year_same_month_ntd_thousand": 715815,
+      "month_over_month_pct": 0.1,
+      "year_over_year_pct": 54.95,
+      "filing_date_reference_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=404c8f08-acb3-41cb-9d7b-472437b7c483"
     },
     {
       "code": "6147",
@@ -130,6 +128,13 @@
       "name": "凱基證券投資論壇",
       "disclosure_url": "https://tw.finance.yahoo.com/quote/6147/announcement",
       "timing_note": "After the Wednesday tail report. Attribute only newly disclosed facts to the event."
+    },
+    {
+      "code": "1802",
+      "starts_at": "2026-12-10T14:00:00+08:00",
+      "name": "富邦證券法人說明會",
+      "disclosure_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d2474ab2-de79-4450-a215-bc92056aeada",
+      "timing_note": "在台灣時間 13:00 尾報之後；會前只標預定。"
     }
   ],
   "company_disclosures": [
