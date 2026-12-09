@@ -1,21 +1,19 @@
 {
-  "checked_at": "2026-12-08T22:58:11+08:00",
+  "checked_at": "2026-12-09T02:57:57.707Z",
   "scope": "Public consolidated monthly revenue only; check for newer announcements before report cutoff. October rows are explicitly dated, not proof that November is unpublished.",
   "rows": [
     {
       "code": "3037",
       "name": "欣興",
       "market": "listed",
-      "period": "2026-10",
-      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-      "source_table_date": "2026-11-17",
-      "filing_date": null,
-      "november_status": "No November amount independently verified at check time; not proof it has not been filed.",
-      "revenue_ntd_thousand": 18986087,
-      "previous_month_ntd_thousand": 18650679,
-      "prior_year_same_month_ntd_thousand": 11327098,
-      "month_over_month_pct": 1.8,
-      "year_over_year_pct": 67.62
+      "period": "2026-11",
+      "source_url": "https://tw.finance.yahoo.com/quote/3037/announcement",
+      "filing_date": "2026-12-08",
+      "revenue_ntd_thousand": 19751418,
+      "previous_month_ntd_thousand": 18986087,
+      "prior_year_same_month_ntd_thousand": 11541416,
+      "month_over_month_pct": 4.03,
+      "year_over_year_pct": 71.14
     },
     {
       "code": "8046",
@@ -132,6 +130,24 @@
       "name": "凱基證券投資論壇",
       "disclosure_url": "https://tw.finance.yahoo.com/quote/6147/announcement",
       "timing_note": "After the Wednesday tail report. Attribute only newly disclosed facts to the event."
+    }
+  ],
+  "company_disclosures": [
+    {
+      "code": "3037",
+      "disclosed_on": "2026-12-08",
+      "type": "share_repurchase_plan",
+      "purpose": "轉讓予員工",
+      "planned_shares": 3000000,
+      "issued_shares_pct": 0.18,
+      "starts_on": "2026-12-09",
+      "ends_on": "2027-02-01",
+      "announced_range_ntd": [
+        568,
+        971
+      ],
+      "source_url": "https://tw.finance.yahoo.com/quote/3037/announcement",
+      "note": "董事會計畫與公告區間，不是價格底部或已執行的證據；公告允許低於下限時續買。"
     }
   ]
 }
