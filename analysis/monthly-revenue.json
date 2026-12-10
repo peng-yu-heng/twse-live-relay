@@ -154,5 +154,41 @@
       "source_url": "https://tw.finance.yahoo.com/quote/3037/announcement",
       "note": "董事會計畫與公告區間，不是價格底部或已執行的證據；公告允許低於下限時續買。"
     }
+  ],
+  "quarterly_context": [
+    {
+      "code": "8358",
+      "period": "2026-Q3",
+      "scope": "single-quarter reported results versus year-earlier quarter",
+      "eps_ntd": [
+        2.41,
+        1
+      ],
+      "gross_margin_pct": [
+        26.72,
+        20.54
+      ],
+      "operating_margin_pct": [
+        23.88,
+        16.98
+      ],
+      "operating_cash_flow_ntd_thousand": 412190,
+      "cash_flow_calculation": "2026 9M 812,816 minus 2026 H1 400,626",
+      "source_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=dae90c68-d0ed-41f0-84a4-3c3e122b6ff4",
+      "cash_flow_source_url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=8358&TWMId=Basic_IIAM2"
+    },
+    {
+      "code": "3037",
+      "period": "2026-9M",
+      "scope": "reviewed consolidated cash flow, January–September",
+      "operating_inflow_ntd_thousand": 25122130,
+      "year_earlier_operating_inflow_ntd_thousand": 10960347,
+      "accounts_receivable_cash_use_ntd_thousand": 12501050,
+      "inventory_cash_use_ntd_thousand": 8202490,
+      "financing_customer_advances_increase_ntd_thousand": 63770002,
+      "financing_equity_issuance_ntd_thousand": 46874507,
+      "source_url": "https://financialfilings.com/filings/unimicron-3037/interim-quarterly-report/2026/74926802/",
+      "source_section": "Company’s reviewed cash-flow statement, pp. 11–12"
+    }
   ]
 }
