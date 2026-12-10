@@ -1,4 +1,4 @@
 # Quote refresh trigger
 
-- requested_at: 2026-12-10T09:34:33+08:00
-- reason: Final pre-send refresh for 2026-12-10 09:30 morning report; preserve 60-second Gmail safety buffer and enforce per-symbol consistency.
+- requested_at: 2026-12-10T09:41:08+08:00
+- reason: Authorized additional final refresh after validation correction for mixed trade and bid-ask quote modes exhausted the send buffer.
