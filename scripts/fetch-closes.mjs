@@ -46,8 +46,12 @@ function twseRwd(j,date){
   });
 }
 function tpexOpen(j,date){if(!Array.isArray(j))throw Error('TPEx OpenAPI not array');return STOCKS.filter(s=>s.market==='otc').flatMap(s=>{const r=j.find(x=>String(x.SecuritiesCompanyCode??x.Code??'').trim()===s.code);return r?[validate({...s,date:parseDate(r.Date),close:r.Close,open:r.Open,high:r.High,low:r.Low,volume_shares:r.TradingShares,source:'TPEx OpenAPI daily_close_quotes'},date)]:[];});}
-function tpexLegacy(j,date){const d=parseDate(j.reportDate??j.date??j.d??'');if(d!==date)throw Error('TPEx legacy report date unavailable '+d+'; keys='+Object.keys(j).slice(0,15).join(',')+'; report='+JSON.stringify({reportDate:j.reportDate,date:j.date,d:j.d,head:j.tables?.[0]?.title,first:j.aaData?.[0]?.slice?.(0,4)??j.tables?.[0]?.data?.[0]?.slice?.(0,4)}).slice(0,400));const candidates=[j.aaData,...(j.tables??[]).map(t=>t.data)].filter(Array.isArray);return STOCKS.filter(s=>s.market==='otc').flatMap(s=>{const r=candidates.flat().find(x=>Array.isArray(x)&&String(x[0]).trim()===s.code);return r?[validate({...s,date,close:r[2],open:null,high:null,low:null,volume_shares:null,source:'TPEx legacy verified-date daily quotes, close only'},date)]:[];});}
-function datedDailyTable(j,date,market){
+function tpexLegacy(j,date){
+  // The legacy route may serve the same complete field-labelled JSON as dailyQuotes.
+  // Never promote a close-only row; the full schema and dates must validate.
+  return datedDailyTable(j,date,'otc','TPEx legacy dated daily OHLCV');
+}
+function datedDailyTable(j,date,market,source){
   if(parseDate(j.date)!==date)throw Error('Dated exchange report returned a different trading date');
   const labels=market==='tse'
     ? ['證券代號','開盤價','最高價','最低價','收盤價','成交股數']
@@ -59,7 +63,7 @@ function datedDailyTable(j,date,market){
   return STOCKS.filter(s=>s.market===market).flatMap(s=>{
     const r=table.data.find(row=>Array.isArray(row)&&String(row[idx[0]]).trim()===s.code);
     if(!r)return [];
-    return [validate({...s,date,open:r[idx[1]],high:r[idx[2]],low:r[idx[3]],close:r[idx[4]],volume_shares:r[idx[5]],source:market==='tse'?'TWSE MI_INDEX dated daily OHLCV':'TPEx dailyQuotes dated daily OHLCV'},date)];
+    return [validate({...s,date,open:r[idx[1]],high:r[idx[2]],low:r[idx[3]],close:r[idx[4]],volume_shares:r[idx[5]],source:source??(market==='tse'?'TWSE MI_INDEX dated daily OHLCV':'TPEx dailyQuotes dated daily OHLCV')},date)];
   });
 }
 const date=closeTarget(new Date(),process.env.TARGET_DATE);
@@ -70,8 +74,8 @@ const providers=[
 {url:'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date='+date.replaceAll('-','/')+'&id=&response=json',market:'otc',parse:(j,d)=>datedDailyTable(j,d,'otc')},
 {url:'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',market:'tse',parse:twseOpen},
 {url:'https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date='+ymd,market:'tse',parse:twseRwd},
-{url:'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes',market:'otc',parse:tpexOpen},
 {url:'https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d='+encodeURIComponent(roc)+'&o=json',market:'otc',parse:tpexLegacy},
+{url:'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes',market:'otc',parse:tpexOpen},
 ];
 const found=new Map(),errors=[];
 for(const p of providers){if(STOCKS.filter(s=>s.market===p.market).every(s=>fullBar(found.get(s.code))))continue;try{const rows=p.parse(await getJson(p.url),date);for(const r of rows)if(!found.has(r.code)||(!fullBar(found.get(r.code))&&fullBar(r)))found.set(r.code,r);if(!rows.length)errors.push(p.url+': no requested symbols');}catch(e){errors.push(p.url+': '+e.message);}}

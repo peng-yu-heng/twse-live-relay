@@ -62,3 +62,35 @@ test('publisher checks main on retry and preserves newer data and status',t=>{
   assert.deepEqual(read(dated),correction);
   assert.deepEqual(read('close-latest.json'),newer);
 });
+
+test('dated TPEx legacy table recovers full bars after primary transport failure',t=>{
+  const temp=mkdtempSync(join(tmpdir(),'tpex-close-'));
+  t.after(()=>rmSync(temp,{recursive:true,force:true}));
+  const codeDir=join(temp,'scripts');
+  mkdirSync(codeDir);
+  for(const f of ['fetch-closes.mjs','close-publication.mjs'])
+    writeFileSync(join(codeDir,f),readFileSync(new URL('../scripts/'+f,import.meta.url)));
+  const prep=join(temp,'fixture.mjs');
+  writeFileSync(prep,`
+    const RealDate=Date;
+    const now=RealDate.parse('2026-12-10T08:00:00Z');
+    globalThis.Date=class extends RealDate {constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}};
+    globalThis.fetch=async url=>{
+      let table;
+      if(url.includes('MI_INDEX'))table={fields:['證券代號','開盤價','最高價','最低價','收盤價','成交股數'],
+        data:['3037','8046','3189','1802','1303','2408'].map(c=>[c,'51','55','48','52','5,100'])};
+      else if(url.includes('stk_quote_result.php'))table={date:'115/12/10',fields:['代號','收盤','最高','開盤','最低','成交股數'],
+        data:[['8358','289','300','296.5','285','11,382,075'],['6147','140','140','134','130','14,824,275']]};
+      else throw Error('simulated transport timeout');
+      return {ok:true,text:async()=>JSON.stringify({date:'20261210',tables:[table]})};
+    };
+  `);
+  execFileSync(process.execPath,['--import',prep,join(codeDir,'fetch-closes.mjs')],{
+    env:{...process.env,TARGET_DATE:'2026-12-10'},stdio:'pipe',
+  });
+  const c=JSON.parse(readFileSync(join(temp,'quotes','close-2026-12-10.json'),'utf8'));
+  assert.equal(c.complete,true);
+  assert.equal(c.quotes.length,8);
+  assert.deepEqual(c.quotes.filter(q=>q.market==='otc').map(q=>[q.code,q.open,q.high,q.low,q.close,q.volume_shares]),
+    [['8358',296.5,300,285,289,11382075],['6147',134,140,130,140,14824275]]);
+});
