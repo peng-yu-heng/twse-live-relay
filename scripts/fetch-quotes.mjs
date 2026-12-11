@@ -9,6 +9,8 @@ export const GROUPS = [
   { market: 'otc', codes: ['8358','6147'] },
 ];
 const EXPECTED = GROUPS.flatMap(g => g.codes);
+export const VALID_MAX_AGE = 300;
+export const SEND_TARGET_AGE = 240;
 const SOURCE = 'TWSE MIS direct; MCP per-symbol fallback; Cnyes and Yahoo Finance timestamp-validated fallbacks';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -40,15 +42,16 @@ const price = v => { const n = numericOrNull(v); return n > 0 ? n : null; };
 function age(date, time, now) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^\d{2}:\d{2}:\d{2}$/.test(time ?? '')) return null;
   const stamp = Date.parse(`${date}T${time}+08:00`);
-  const seconds = Math.floor((now.getTime() - stamp) / 1000);
+  const seconds = (now.getTime() - stamp) / 1000;
   // Never turn a future timestamp into a fresh quote by clamping its age to zero.
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+  return Number.isFinite(seconds) && seconds >= 0 ? Math.ceil(seconds) : null;
 }
 
-export function normalize(q, market, previousByCode, now) {
+export function normalize(q, market, previousByCode, now, maxAge = VALID_MAX_AGE) {
   const current = price(q.last);
   const prev = previousByCode.get(q.code);
-  const carried = current == null && prev?.date === q.date && price(prev.last_trade) != null;
+  const carried = current == null && prev?.date === q.date && price(prev.last_trade) != null
+    && prev.quote_source === q.quote_source;
   const last = current ?? (carried ? price(prev.last_trade) : null);
   // Direct MIS must supply the actual trade time separately from its snapshot time.
   const tradeTime = current != null
@@ -58,8 +61,8 @@ export function normalize(q, market, previousByCode, now) {
   const snapshotAge = age(q.date, q.time, now);
   const bid = price(q.bid), ask = price(q.ask);
   const sameDate = q.date === nowTaipei(now).isoDate;
-  const freshTrade = sameDate && last != null && tradeAge != null && tradeAge <= 300;
-  const freshBook = sameDate && snapshotAge != null && snapshotAge <= 300 && (bid != null || ask != null);
+  const freshTrade = sameDate && last != null && tradeAge != null && tradeAge <= maxAge;
+  const freshBook = sameDate && snapshotAge != null && snapshotAge <= maxAge && (bid != null || ask != null);
   return {
     code: q.code, name: q.name ?? null, market, date: q.date ?? null,
     snapshot_time: q.time ?? null, snapshot_age_seconds: snapshotAge,
@@ -76,6 +79,32 @@ export function normalize(q, market, previousByCode, now) {
 
 // Cnyes' own quote client maps 200007=TRADE_TIME, 6=PRICE, 200013=LOT_VOLUME.
 // TWS denotes Taiwan stocks on this provider, including TPEx; never infer TSE from it.
+// Prefer a send-ready trade, then a send-ready official book, while retaining
+// valid 241–300s quotes when no fresher evidence exists.
+function preferred(q, market, previousByCode, now) {
+  const ready = normalize(q, market, previousByCode, now, SEND_TARGET_AGE);
+  const row = ready.analysis_mode !== 'unusable' ? ready : normalize(q, market, previousByCode, now);
+  const seconds = row.analysis_mode === 'last_trade' ? row.last_trade_age_seconds
+    : row.analysis_mode === 'bid_ask_only' ? row.snapshot_age_seconds : null;
+  const sendReady = seconds != null && seconds <= SEND_TARGET_AGE;
+  return { ...row, selected_age_seconds: seconds, send_ready_at_publication: sendReady };
+}
+function rank(row) {
+  if (row.analysis_mode === 'unusable') return 0;
+  return (row.send_ready_at_publication ? 4 : 2) + (row.analysis_mode === 'last_trade' ? 1 : 0);
+}
+function describe(row, source) {
+  return { source, date: row.date, last_trade_time: row.last_trade_time,
+    last_trade_age_seconds: row.last_trade_age_seconds,
+    snapshot_time: row.snapshot_time, snapshot_age_seconds: row.snapshot_age_seconds,
+    has_positive_trade: row.last_trade != null, has_book: row.bid != null || row.ask != null,
+    mode: row.analysis_mode, send_ready: row.send_ready_at_publication ?? false };
+}
+function invalidTrade(source, row) {
+  const e = new Error(`${source} rejected: date=${row.date}, trade_time=${row.last_trade_time}, age=${row.last_trade_age_seconds}, positive_price=${row.last_trade != null}`);
+  e.observation = describe(row, source);
+  return e;
+}
 export function cnyesQuote(data, code, market, now) {
   const expectedMarket = GROUPS.find(g => g.codes.includes(code))?.market;
   const symbol = `TWS:${code}:STOCK`;
@@ -93,8 +122,8 @@ export function cnyesQuote(data, code, market, now) {
     open: null, prev_close: null, high: row['12'], low: row['13'], volume: row['200013'],
     quote_source: 'Cnyes quote API original TRADE_TIME (secondary provider)',
     source_url: `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbol}?column=G` };
-  if (normalize(q, market, new Map(), now).analysis_mode !== 'last_trade')
-    throw new Error('Cnyes trade missing, future, prior date or older than five minutes');
+  const rowStatus = normalize(q, market, new Map(), now);
+  if (rowStatus.analysis_mode !== 'last_trade') throw invalidTrade('Cnyes', rowStatus);
   return q;
 }
 
@@ -119,9 +148,8 @@ export function yahooQuote(data, code, market, now) {
     volume: numericOrNull(m.regularMarketVolume) == null ? null : Number(m.regularMarketVolume) / 1000,
     source_url: `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1m&range=1d`,
     quote_source: 'Yahoo Finance chart meta regularMarketTime (secondary independent feed)' };
-  if (normalize(q, market, new Map(), now).analysis_mode !== 'last_trade') {
-    throw new Error('Yahoo trade missing, future, prior date or older than five minutes');
-  }
+  const rowStatus = normalize(q, market, new Map(), now);
+  if (rowStatus.analysis_mode !== 'last_trade') throw invalidTrade('Yahoo', rowStatus);
   return q;
 }
 
@@ -161,8 +189,22 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
       reason: 'Outside weekday 09:00–13:35 Asia/Taipei quote window; no live quote attempted.', errors: [] } };
   }
   const previousByCode = new Map((Array.isArray(previous?.quotes) ? previous.quotes : []).filter(q => q && typeof q.code === 'string').map(q => [q.code, q]));
-  const errors = [], found = new Map();
-  const usable = (q, market) => normalize(q, market, previousByCode, now()).analysis_mode !== 'unusable';
+  const errors = [], found = new Map(), candidates = new Map();
+  const observations = Object.fromEntries(EXPECTED.map(code => [code, []]));
+  const record = (code, detail) => observations[code].push(detail);
+  const ready = (q, market) => preferred(q, market, previousByCode, now()).send_ready_at_publication;
+  const offer = (q, market, provider) => {
+    const at = now();
+    const candidate = preferred(q, market, previousByCode, at);
+    record(q.code, describe(candidate, provider));
+    if (!candidates.has(q.code)) candidates.set(q.code, []);
+    candidates.get(q.code).push(q);
+    const old = found.has(q.code) ? preferred(found.get(q.code), market, previousByCode, at) : null;
+    if (!old || rank(candidate) > rank(old)
+        || (rank(candidate) === rank(old) && candidate.selected_age_seconds != null
+            && candidate.selected_age_seconds < old.selected_age_seconds)) found.set(q.code, q);
+    return candidate;
+  };
   const backoff = attempt => wait(500 * 2 ** (attempt - 1) + Math.floor(random() * 250));
   let nextId = 1;
 
@@ -185,18 +227,18 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
       matched++;
       const date = String(x.d ?? '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
       const epoch = Number(x.tlong);
-      if (!Number.isFinite(epoch) || epoch < 1e12) { errors.push(`[direct-MIS:${symbol.code}] missing exchange tlong`); continue; }
+      if (!Number.isFinite(epoch) || epoch < 1e12) { errors.push(`[direct-MIS:${symbol.code}] missing exchange tlong`); record(symbol.code, {source: 'MIS', date, last_trade_time: x.t ?? null, reason: 'missing exchange tlong'}); continue; }
       const snapshot = nowTaipei(new Date(epoch));
       const snapshotAge = age(date, snapshot.local.slice(11, 19), now());
       if (snapshot.isoDate !== date || date !== nowTaipei(now()).isoDate || snapshotAge == null || snapshotAge > 300) {
-        errors.push(`[direct-MIS:${symbol.code}] stale/invalid exchange timestamp`); continue;
+        errors.push(`[direct-MIS:${symbol.code}] stale/invalid exchange timestamp`); record(symbol.code, {source: 'MIS', date, last_trade_time: x.t ?? null, snapshot_time: snapshot.local.slice(11,19), snapshot_age_seconds: snapshotAge, reason: 'stale/invalid exchange timestamp'}); continue;
       }
       const first = value => String(value ?? '').split('_')[0];
       const q = { code: symbol.code, name: x.n, date, time: snapshot.local.slice(11, 19),
         last: x.z, _last_trade_time: x.t ?? null, bid: first(x.b), ask: first(x.a),
         open: x.o, high: x.h, low: x.l, prev_close: x.y, volume: x.v, limit_up: x.u, limit_down: x.w,
         quote_source: 'TWSE MIS direct (exchange tlong validated)', source_url: url.href };
-      if (usable(q, symbol.market)) found.set(symbol.code, q);
+      offer(q, symbol.market, 'MIS');
     }
     return matched;
   }
@@ -204,7 +246,7 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
   let emptyFirstBatch = false, failedBatchRetry = false;
   // Retry only unresolved symbols. A malformed or missing row must not discard its peers.
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const pending = GROUPS.flatMap(g => g.codes.filter(code => !found.has(code) || !usable(found.get(code), g.market)).map(code => ({ code, market: g.market })));
+    const pending = GROUPS.flatMap(g => g.codes.filter(code => !found.has(code) || !ready(found.get(code), g.market)).map(code => ({ code, market: g.market })));
     if (!pending.length) break;
 
     // An empty first batch or a failed batch retry can hide usable
@@ -226,13 +268,13 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
         }
       }));
     }
-    const unresolved = pending.filter(s => !found.has(s.code) || !usable(found.get(s.code), s.market));
+    const unresolved = pending.filter(s => !found.has(s.code) || !ready(found.get(s.code), s.market));
     if (!unresolved.length) break;
     errors.push(`[direct-MIS] attempt ${attempt}/3 unresolved: ${unresolved.map(s => s.code).join(',')}`);
     if (attempt < 3) await backoff(attempt);
   }
 
-  const unresolved = GROUPS.flatMap(g => g.codes.filter(code => !found.has(code) || !usable(found.get(code), g.market)).map(code => ({ code, market: g.market })));
+  const unresolved = GROUPS.flatMap(g => g.codes.filter(code => !found.has(code) || !ready(found.get(code), g.market)).map(code => ({ code, market: g.market })));
   // Limit relay concurrency to avoid a burst of eight requests against one upstream.
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(4, unresolved.length) }, async () => {
@@ -257,14 +299,14 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
           if (!q) throw new Error('empty quote response');
           // Carry a trade only within the same exchange date, retaining its original time.
           if (price(q.last) != null) observed = { date: q.date, last: q.last, time: q.time };
-          const row = { ...q, code, quote_source: 'taux-io/twse-mcp relay' };
+          const row = { ...q, code, quote_source: 'taux-io/twse-mcp relay', source_url: ENDPOINT };
           if (price(q.last) == null && observed?.date === q.date) {
             row.last = observed.last; row._last_trade_time = observed.time;
           }
-          found.set(code, row);
-          if (usable(row, market)) break;
-          throw new Error('stale, invalid or unusable quote');
-        } catch (e) { errors.push(`[${market}:${code}] attempt ${attempt}/2: ${errorMessage(e)}`); }
+          const candidate = offer(row, market, 'MCP');
+          if (candidate.send_ready_at_publication) break;
+          throw new Error(`not send-ready: ${candidate.analysis_mode}, trade age=${candidate.last_trade_age_seconds}, snapshot age=${candidate.snapshot_age_seconds}`);
+        } catch (e) { errors.push(`[${market}:${code}] attempt ${attempt}/2: ${errorMessage(e)}`); record(code, {source: 'MCP', reason: errorMessage(e)}); }
         if (attempt < 2) await backoff(attempt);
       }
     }
@@ -279,11 +321,11 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
     const res = await request(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0' },
       signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw Object.assign(new Error(`Cnyes HTTP ${res.status}`), { status: res.status });
-    found.set(code, cnyesQuote(await res.json(), code, market, now()));
+    return offer(cnyesQuote(await res.json(), code, market, now()), market, 'Cnyes');
   }
 
   const cnyesPending = GROUPS.flatMap(g => g.codes
-    .filter(code => !found.has(code) || !usable(found.get(code), g.market))
+    .filter(code => !found.has(code) || !ready(found.get(code), g.market))
     .map(code => ({ code, market: g.market })));
   let cnyesCursor = 0;
   await Promise.all(Array.from({ length: Math.min(4, cnyesPending.length) }, async () => {
@@ -291,10 +333,12 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
       const { code, market } = cnyesPending[cnyesCursor++];
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          await fetchCnyes(code, market);
+          const candidate = await fetchCnyes(code, market);
+          if (!candidate.send_ready_at_publication) errors.push(`[cnyes:${code}] valid but insufficient send buffer`);
           break;
         } catch (e) {
           errors.push(`[cnyes:${code}] attempt ${attempt}/2: ${errorMessage(e)}`);
+          record(code, e.observation ?? { source: 'Cnyes', reason: errorMessage(e) });
           const transient = e.status >= 500 || e.name === 'TimeoutError' || e instanceof TypeError;
           if (!transient || attempt === 2) break;
           await backoff(attempt);
@@ -304,7 +348,7 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
   }));
 
   const yahooPending = GROUPS.flatMap(g => g.codes
-    .filter(code => !found.has(code) || !usable(found.get(code), g.market))
+    .filter(code => !found.has(code) || !ready(found.get(code), g.market))
     .map(code => ({ code, market: g.market })));
   let yahooCursor = 0;
   await Promise.all(Array.from({ length: Math.min(4, yahooPending.length) }, async () => {
@@ -317,25 +361,39 @@ export async function collectQuotes({ fetch: request = globalThis.fetch, now = (
         const res = await request(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0' },
           signal: AbortSignal.timeout(8000) });
         if (!res.ok) throw new Error('Yahoo HTTP ' + res.status);
-        found.set(code, yahooQuote(await res.json(), code, market, now()));
-      } catch (e) { errors.push('[yahoo:' + code + '] ' + errorMessage(e)); }
+        offer(yahooQuote(await res.json(), code, market, now()), market, 'Yahoo');
+      } catch (e) { errors.push('[yahoo:' + code + '] ' + errorMessage(e)); record(code, e.observation ?? { source: 'Yahoo', reason: errorMessage(e) }); }
     }
   }));
 
   // Recompute every age at publication, after all timeouts, retries and relay calls.
   const finished = now(), taipei = nowTaipei(finished);
-  const collected = GROUPS.flatMap(g => g.codes.filter(code => found.has(code)).map(code => normalize(found.get(code), g.market, previousByCode, finished)));
+  const collected = GROUPS.flatMap(g => g.codes.filter(code => candidates.has(code)).map(code => candidates.get(code)
+    .map(q => preferred(q, g.market, previousByCode, finished))
+    .sort((a,b) => rank(b)-rank(a) || (a.selected_age_seconds ?? Infinity)-(b.selected_age_seconds ?? Infinity))[0]));
   const publishable = collected.filter(q => q.analysis_mode !== 'unusable');
   const missing = EXPECTED.filter(code => !publishable.some(q => q.code === code));
   const success = missing.length === 0;
+  const sendReadyCodes = publishable.filter(q => q.send_ready_at_publication).map(q => q.code);
+  const lastVerified = {};
+  // Historical audit records never participate in fresh quote selection.
+  for (const q of [...Object.values(previous?.historical_last_verified ?? {}), ...previousByCode.values(), ...publishable]) {
+    if (!EXPECTED.includes(q?.code) || !['last_trade','bid_ask_only'].includes(q.analysis_mode)) continue;
+    const stamp = q.analysis_mode === 'last_trade' ? q.last_trade_time : q.snapshot_time;
+    if (!stamp || !q.date) continue;
+    const key = `${q.date}T${stamp}`;
+    const prior = lastVerified[q.code];
+    if (!prior || key >= prior.original_timestamp) lastVerified[q.code] = { ...q, original_timestamp: key };
+  }
+  const guard = { send_target_age_seconds: SEND_TARGET_AGE, send_ready_codes: sendReadyCodes, send_ready_at_publication: sendReadyCodes.length === EXPECTED.length, insufficient_send_buffer_codes: publishable.filter(q => !q.send_ready_at_publication).map(q => q.code) };
   const status = { ...base, completed_at: taipei.local, state: success ? 'ok' : publishable.length ? 'partial' : 'unavailable',
     received_codes: collected.map(q => q.code), fresh_trade_codes_le_5m: collected.filter(q => q.analysis_mode === 'last_trade').map(q => q.code),
     fresh_bid_ask_only_codes_le_5m: collected.filter(q => q.analysis_mode === 'bid_ask_only').map(q => q.code),
     unusable_codes: collected.filter(q => q.analysis_mode === 'unusable').map(q => q.code), missing_codes: missing,
-    stale_date_codes: collected.filter(q => q.date !== taipei.isoDate).map(q => q.code), errors, success };
-  const latest = { fetched_at: taipei.local, trading_date: taipei.isoDate, source: SOURCE,
-    freshness_rule: 'Recalculate age from exchange date/time at use. Use last_trade only with positive price and age 0..300s; bid/ask only with snapshot age 0..300s. Never relabel bid/ask as a trade.',
-    complete: success, missing_codes: missing, quotes: publishable, errors };
+    stale_date_codes: collected.filter(q => q.date !== taipei.isoDate).map(q => q.code), ...guard, source_observations: observations, errors, success };
+  const latest = { fetched_at: taipei.local, completed_at: taipei.local, trading_date: taipei.isoDate, source: SOURCE,
+    freshness_rule: 'Recalculate age from exchange date/time at use. Use last_trade only with positive price and age 0..300s; bid/ask only with snapshot age 0..300s. Never relabel bid/ask as a trade. Send-ready target 0..240s; recheck all rows immediately before sending.',
+    complete: success, ...guard, missing_codes: missing, quotes: publishable, historical_last_verified: lastVerified, errors };
   return { status, latest, skipped: false };
 }
 

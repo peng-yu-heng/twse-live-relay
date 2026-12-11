@@ -75,3 +75,22 @@ publication. HTTP fetch time never substitutes for trade time. No bid/ask, openi
 price or previous close is inferred from the column-G response. Each accepted row
 contains a source URL. A delayed or malformed Cnyes response still falls through
 to Yahoo and otherwise remains missing; no guarantee of continuous availability.
+
+## Send buffer and audit (2026-12-11)
+
+The 300-second validity limit is unchanged. Seek fresher candidates until each
+selected original timestamp meets the 240-second send target; retry only the
+unresolved or insufficient-buffer symbols. A send-ready official one-sided
+book can be selected instead of a trade that lacks the send buffer. Never
+value a holding using a quote marked bid_ask_only. Do not overwrite valid
+candidates with worse ones, including after failed independent backup attempts.
+At publication, select among candidates again using actual age.
+
+`send_ready_at_publication`, `send_ready_codes`, and
+`insufficient_send_buffer_codes` distinguish the send target from `complete`.
+Consumers must still recompute real ages (0–240 seconds before calling send,
+0–300 seconds at actual delivery). The stored flag is not perpetual.
+`source_observations` in status retains per-symbol attempted-provider times,
+validation outcomes and errors. `historical_last_verified` in latest is an
+explicitly separate historical audit map; it must never be read as live quotes.
+Carry-forward from the previous snapshot is restricted to the same provider.

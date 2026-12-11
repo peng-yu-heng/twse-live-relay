@@ -82,7 +82,12 @@ test('freshness is checked again after retries, not at request start', async () 
       // One valid symbol at exactly five minutes old; other symbols trigger retries.
       return mis(SYMBOLS.slice(0, 1), { t: '09:25:00', tlong: String(AT.getTime() - 300000) });
     }
-    clock = new Date(AT.getTime() + 2000); return relay(init);
+    clock = new Date(AT.getTime() + 2000);
+    if (new URL(url).hostname === 'twse-mcp.taux.io') {
+      const code = JSON.parse(init.body).params.arguments.codes[0];
+      return relay(init, code === '3037' ? { time: '09:25:00' } : {});
+    }
+    throw new Error('independent feed unavailable');
   } });
   assert.equal(calls, 3); assert.equal(r.status.success, false);
   assert.ok(r.latest.missing_codes.includes('3037'));
@@ -290,4 +295,67 @@ test('temporary Cnyes gateway failure retries only the unresolved symbol', async
   assert.equal(attempts, 2);
   assert.equal(result.latest.complete, true);
   assert.match(result.latest.quotes.find(q => q.code === '8358').quote_source, /Cnyes/);
+});
+
+test('241–300s trade triggers independent backup without losing valid peers', async () => {
+  const calls = [];
+  const r = await collectQuotes({...opts,fetch:async(url,init)=>{
+    const u=new URL(url); calls.push(u.hostname);
+    if(u.hostname==='mis.twse.com.tw') return Response.json({msgArray: SYMBOLS.filter(s=>u.searchParams.get('ex_ch').includes(s.market+'_'+s.code+'.tw')).map(s=>({
+      c:s.code, ex:s.market, d:'20261103', t:s.code==='3037'?'09:25:59':'09:30:00',
+      tlong:String(s.code==='3037'?AT.getTime()-241000:AT.getTime()),z:'100',b:'-',a:'-'
+    }))});
+    if(u.hostname==='twse-mcp.taux.io')return relay(init,{time:'09:25:59'});
+    if(u.hostname==='ws.api.cnyes.com')return Response.json(cnyes('3037'));
+    assert.fail('Yahoo is unnecessary');
+  }});
+  assert.equal(r.latest.complete,true);
+  assert.equal(r.status.send_ready_at_publication,true);
+  assert.match(r.latest.quotes.find(q=>q.code==='3037').quote_source,/Cnyes/);
+  assert.equal(r.latest.quotes.find(q=>q.code==='8046').selected_age_seconds,0);
+  assert.ok(calls.includes('ws.api.cnyes.com'));
+});
+test('failed backups preserve a legal 241–300s quote but never authorize send', async () => {
+  const r = await collectQuotes({...opts,fetch:async(url,init)=>{
+    const u=new URL(url);
+    if(u.hostname==='mis.twse.com.tw')return mis(SYMBOLS,{t:'09:25:30',tlong:String(AT.getTime()-270000)});
+    if(u.hostname==='twse-mcp.taux.io')return relay(init,{date:'2026-11-02'});
+    throw new Error('provider unavailable');
+  }});
+  assert.equal(r.status.success,true);
+  assert.equal(r.latest.complete,true);
+  assert.equal(r.status.send_ready_at_publication,false);
+  assert.deepEqual(r.status.insufficient_send_buffer_codes,SYMBOLS.map(s=>s.code));
+  assert.ok(r.latest.quotes.every(q=>q.selected_age_seconds===270));
+});
+test('fresh official one-sided book takes precedence over trade without send buffer', async () => {
+  const r=await collectQuotes({...opts,fetch:async()=>mis(SYMBOLS,{t:'09:25:59',z:'604',b:'-',a:'605_'})});
+  assert.equal(r.status.send_ready_at_publication,true);
+  assert.ok(r.latest.quotes.every(q=>q.analysis_mode==='bid_ask_only'&&q.last_trade_time==='09:25:59'&&q.ask===605&&q.selected_age_seconds===0));
+});
+test('history remains separate through an outage and source rejection has original time', async () => {
+  const initial=await collectQuotes({...opts,fetch:async()=>mis()});
+  const later=new Date(AT.getTime()+600000);
+  const r=await collectQuotes({...opts,now:()=>later,previous:initial.latest,fetch:async(url,init)=>{
+    const u=new URL(url);
+    if(u.hostname==='mis.twse.com.tw')return mis();
+    if(u.hostname==='twse-mcp.taux.io')return relay(init,{date:'2026-11-02'});
+    if(u.hostname==='ws.api.cnyes.com')return Response.json(cnyes(u.pathname.split(':')[1]));
+    const symbol=u.pathname.split('/').at(-1),[code,exchange]=symbol.split('.');
+    return Response.json(yahoo(code,exchange==='TWO'?'otc':'tse'));
+  }});
+  assert.equal(r.latest.complete,false);
+  assert.equal(r.latest.quotes.length,0);
+  assert.equal(r.latest.historical_last_verified['3037'].original_timestamp,'2026-11-03T09:30:00');
+  assert.ok(r.status.source_observations['3037'].some(o=>o.source==='Cnyes'&&o.last_trade_age_seconds===600));
+});
+test('carry-forward cannot mislabel a trade from a different provider', () => {
+  const prev=new Map([['3037',{date:'2026-11-03',last_trade:604,last_trade_time:'09:29:00',quote_source:'Cnyes'}]]);
+  const q=normalize(raw({last:'-',bid:'-',ask:'605',quote_source:'MIS'}),'tse',prev,AT);
+  assert.equal(q.last_trade,null);
+  assert.equal(q.analysis_mode,'bid_ask_only');
+});
+test('subsecond expiry is conservative and future is rejected', () => {
+  assert.equal(normalize(raw({time:'09:25:00'}),'tse',new Map(),new Date(AT.getTime()+1)).analysis_mode,'unusable');
+  assert.equal(normalize(raw({time:'09:30:00'}),'tse',new Map(),new Date(AT.getTime()-1)).analysis_mode,'unusable');
 });
