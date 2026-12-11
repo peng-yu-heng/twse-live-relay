@@ -1,4 +1,4 @@
 # Quote refresh trigger
 
-- requested_at: 2026-12-11T05:11:35.000Z
-- reason: 2026-12-11 13:00 tail report final refresh after research, template validation and Gmail dedupe; initial active refresh missed 3037 and 8358.
+- requested_at: 2026-12-11T05:14:15.000Z
+- reason: 2026-12-11 tail anomaly recovery recheck 1/2 after about 60 seconds; independently retry Cnyes/Yahoo fallbacks for missing 3037,8046,1303,8358 and revalidate all eight.
