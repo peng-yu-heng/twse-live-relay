@@ -1,4 +1,4 @@
 # Quote refresh trigger
 
-- requested_at: 2026-12-11T05:15:42.000Z
-- reason: 2026-12-11 tail anomaly recovery recheck 2/2 after another about 60 seconds; independently retry Cnyes/Yahoo fallbacks for missing 3037,1303 and revalidate all eight.
+- requested_at: 2026-12-14T01:28:57.189Z
+- reason: 2026-12-14 09:30 initial report refresh; validate send-ready 240s buffer after deployed fix.
