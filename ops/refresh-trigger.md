@@ -1,2 +1,2 @@
-requested_at: 2026-12-14T01:35:48.824Z
-reason: 2026-12-14 09:30 final send-gate refresh; require all eight original ages <=240s.
+requested_at: 2026-12-15T01:31:00.483Z
+reason: 2026-12-15 09:30 initial report refresh; validate all eight current-date source timestamps.
