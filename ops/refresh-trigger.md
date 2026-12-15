@@ -1,2 +1,2 @@
-requested_at: 2026-12-15T01:31:00.483Z
-reason: 2026-12-15 09:30 initial report refresh; validate all eight current-date source timestamps.
+requested_at: 2026-12-15T01:36:26.000Z
+reason: 2026-12-15 final 09:30 send-gate refresh; require all eight current-date original timestamps before Gmail.
