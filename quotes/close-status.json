@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-17T12:50:13.030Z",
+  "attempted_at": "2026-12-17T14:10:43.382Z",
   "trading_date": "2026-12-17",
   "expected_codes": [
     "3037",
@@ -17,14 +17,17 @@
     "3189",
     "1802",
     "1303",
-    "2408",
+    "2408"
+  ],
+  "missing_codes": [
     "8358",
     "6147"
   ],
-  "missing_codes": [],
   "close_only_codes": [],
-  "success": true,
+  "success": false,
   "errors": [
-    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/17&id=&response=json: The operation was aborted due to timeout"
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/17&id=&response=json: fetch failed",
+    "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F17&o=json: The operation was aborted due to timeout",
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: The operation was aborted due to timeout"
   ]
 }
