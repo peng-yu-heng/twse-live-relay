@@ -1,0 +1,115 @@
+{
+  "trading_date": "2026-12-21",
+  "collected_at": "2026-12-21T14:54:11.152Z",
+  "price_type": "official_daily_close",
+  "complete": true,
+  "verified_codes": [
+    "3037",
+    "8046",
+    "3189",
+    "1802",
+    "1303",
+    "2408",
+    "8358",
+    "6147"
+  ],
+  "quotes": [
+    {
+      "code": "3037",
+      "name": "欣興",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 643,
+      "high": 665,
+      "low": 621,
+      "close": 651,
+      "volume_shares": 28343649,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 502,
+      "high": 520,
+      "low": 498.5,
+      "close": 519,
+      "volume_shares": 3457509,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 420,
+      "high": 434.5,
+      "low": 406,
+      "close": 431,
+      "volume_shares": 21853786,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "1802",
+      "name": "台玻",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 54.9,
+      "high": 55.2,
+      "low": 53.2,
+      "close": 54,
+      "volume_shares": 95897989,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "1303",
+      "name": "南亞",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 205.5,
+      "high": 210,
+      "low": 199,
+      "close": 201,
+      "volume_shares": 90014871,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "2408",
+      "name": "南亞科",
+      "market": "tse",
+      "date": "2026-12-21",
+      "open": 290,
+      "high": 304.5,
+      "low": 288,
+      "close": 299.5,
+      "volume_shares": 43453444,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "8358",
+      "name": "金居",
+      "market": "otc",
+      "date": "2026-12-21",
+      "open": 265,
+      "high": 266.5,
+      "low": 250.5,
+      "close": 255,
+      "volume_shares": 9101041,
+      "source": "TPEx dailyQuotes dated daily OHLCV"
+    },
+    {
+      "code": "6147",
+      "name": "頎邦",
+      "market": "otc",
+      "date": "2026-12-21",
+      "open": 136.5,
+      "high": 143,
+      "low": 135,
+      "close": 139,
+      "volume_shares": 16905843,
+      "source": "TPEx dailyQuotes dated daily OHLCV"
+    }
+  ],
+  "errors": []
+}
