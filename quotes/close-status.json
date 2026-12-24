@@ -1,6 +1,6 @@
 {
-  "attempted_at": "2026-12-23T14:46:18.325Z",
-  "trading_date": "2026-12-23",
+  "attempted_at": "2026-12-24T13:40:39.169Z",
+  "trading_date": "2026-12-24",
   "expected_codes": [
     "3037",
     "8046",
@@ -24,5 +24,7 @@
   "missing_codes": [],
   "close_only_codes": [],
   "success": true,
-  "errors": []
+  "errors": [
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/24&id=&response=json: The operation was aborted due to timeout"
+  ]
 }
