@@ -1,6 +1,6 @@
 {
   "trading_date": "2026-12-24",
-  "collected_at": "2026-12-24T13:40:39.169Z",
+  "collected_at": "2026-12-24T14:46:03.921Z",
   "price_type": "official_daily_close",
   "complete": true,
   "verified_codes": [
@@ -96,7 +96,7 @@
       "low": 215.5,
       "close": 225,
       "volume_shares": 7420781,
-      "source": "TPEx legacy dated daily OHLCV"
+      "source": "TPEx dailyQuotes dated daily OHLCV"
     },
     {
       "code": "6147",
@@ -108,10 +108,8 @@
       "low": 127.5,
       "close": 132,
       "volume_shares": 12098253,
-      "source": "TPEx legacy dated daily OHLCV"
+      "source": "TPEx dailyQuotes dated daily OHLCV"
     }
   ],
-  "errors": [
-    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/24&id=&response=json: The operation was aborted due to timeout"
-  ]
+  "errors": []
 }
