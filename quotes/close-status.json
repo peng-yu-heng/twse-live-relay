@@ -1,6 +1,6 @@
 {
-  "attempted_at": "2026-12-24T14:46:03.921Z",
-  "trading_date": "2026-12-24",
+  "attempted_at": "2026-12-25T13:31:06.836Z",
+  "trading_date": "2026-12-25",
   "expected_codes": [
     "3037",
     "8046",
@@ -11,7 +11,8 @@
     "8358",
     "6147"
   ],
-  "verified_codes": [
+  "verified_codes": [],
+  "missing_codes": [
     "3037",
     "8046",
     "3189",
@@ -21,8 +22,14 @@
     "8358",
     "6147"
   ],
-  "missing_codes": [],
   "close_only_codes": [],
-  "success": true,
-  "errors": []
+  "success": false,
+  "errors": [
+    "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261225&type=ALLBUT0999&response=json: Dated exchange report returned a different trading date",
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/25&id=&response=json: The operation was aborted due to timeout",
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-24",
+    "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date=20261225: 3037: wrong trade date 2026-12-24",
+    "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F25&o=json: The operation was aborted due to timeout",
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: The operation was aborted due to timeout"
+  ]
 }
