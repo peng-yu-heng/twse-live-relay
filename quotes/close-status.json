@@ -1,5 +1,5 @@
 {
-  "attempted_at": "2026-12-25T13:31:06.836Z",
+  "attempted_at": "2026-12-25T14:39:39.666Z",
   "trading_date": "2026-12-25",
   "expected_codes": [
     "3037",
@@ -26,10 +26,10 @@
   "success": false,
   "errors": [
     "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261225&type=ALLBUT0999&response=json: Dated exchange report returned a different trading date",
-    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/25&id=&response=json: The operation was aborted due to timeout",
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/25&id=&response=json: no requested symbols",
     "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-24",
     "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date=20261225: 3037: wrong trade date 2026-12-24",
     "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F25&o=json: The operation was aborted due to timeout",
-    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: The operation was aborted due to timeout"
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-24"
   ]
 }
