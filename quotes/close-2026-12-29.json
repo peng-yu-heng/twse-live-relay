@@ -1,0 +1,118 @@
+{
+  "trading_date": "2026-12-29",
+  "collected_at": "2026-12-29T14:53:27.004Z",
+  "price_type": "official_daily_close",
+  "complete": true,
+  "verified_codes": [
+    "3037",
+    "8046",
+    "3189",
+    "1802",
+    "1303",
+    "2408",
+    "8358",
+    "6147"
+  ],
+  "quotes": [
+    {
+      "code": "3037",
+      "name": "欣興",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 575,
+      "high": 608,
+      "low": 573,
+      "close": 608,
+      "volume_shares": 16866597,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 464.5,
+      "high": 498.5,
+      "low": 462.5,
+      "close": 498.5,
+      "volume_shares": 12522406,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 366,
+      "high": 391.5,
+      "low": 363.5,
+      "close": 391.5,
+      "volume_shares": 28450223,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "1802",
+      "name": "台玻",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 50.8,
+      "high": 52.6,
+      "low": 49.8,
+      "close": 52,
+      "volume_shares": 98913654,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "1303",
+      "name": "南亞",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 184.5,
+      "high": 192,
+      "low": 179.5,
+      "close": 190,
+      "volume_shares": 64491055,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "2408",
+      "name": "南亞科",
+      "market": "tse",
+      "date": "2026-12-29",
+      "open": 275,
+      "high": 290.5,
+      "low": 271.5,
+      "close": 287.5,
+      "volume_shares": 30264119,
+      "source": "TWSE MI_INDEX dated daily OHLCV"
+    },
+    {
+      "code": "8358",
+      "name": "金居",
+      "market": "otc",
+      "date": "2026-12-29",
+      "close": 244,
+      "open": 229,
+      "high": 244,
+      "low": 226.5,
+      "volume_shares": 6983333,
+      "source": "TPEx OpenAPI daily_close_quotes"
+    },
+    {
+      "code": "6147",
+      "name": "頎邦",
+      "market": "otc",
+      "date": "2026-12-29",
+      "close": 133,
+      "open": 130,
+      "high": 135,
+      "low": 128.5,
+      "volume_shares": 7931386,
+      "source": "TPEx OpenAPI daily_close_quotes"
+    }
+  ],
+  "errors": [
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/29&id=&response=json: The operation was aborted due to timeout",
+    "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=115%2F12%2F29&o=json: The operation was aborted due to timeout"
+  ]
+}
