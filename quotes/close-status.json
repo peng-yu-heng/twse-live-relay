@@ -1,6 +1,6 @@
 {
-  "attempted_at": "2026-12-31T15:12:45.252Z",
-  "trading_date": "2026-12-31",
+  "attempted_at": "2027-01-01T14:50:47.128Z",
+  "trading_date": "2027-01-01",
   "expected_codes": [
     "3037",
     "8046",
@@ -11,7 +11,8 @@
     "8358",
     "6147"
   ],
-  "verified_codes": [
+  "verified_codes": [],
+  "missing_codes": [
     "3037",
     "8046",
     "3189",
@@ -21,8 +22,14 @@
     "8358",
     "6147"
   ],
-  "missing_codes": [],
   "close_only_codes": [],
-  "success": true,
-  "errors": []
+  "success": false,
+  "errors": [
+    "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20270101&type=ALLBUT0999&response=json: Dated exchange report returned a different trading date",
+    "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2027/01/01&id=&response=json: no requested symbols",
+    "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL: 3037: wrong trade date 2026-12-31",
+    "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json&date=20270101: 3037: wrong trade date 2026-12-31",
+    "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=116%2F01%2F01&o=json: Dated exchange report returned a different trading date",
+    "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes: 8358: wrong trade date 2026-12-31"
+  ]
 }
